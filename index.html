@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Learning App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #dbeafe, #ede9fe);
+            min-height: 100vh;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            color: #5b21b6;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            background: #6d5ce8;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #513bc4;
+        }
+
+        .tabs button.active {
+            background: #37218f;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #5b21b6;
+            margin-bottom: 18px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .word-card {
+            background: #f5f3ff;
+            border-radius: 12px;
+            padding: 30px 15px;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .word-card h2 {
+            font-size: 30px;
+            color: #4c1d95;
+            margin-bottom: 10px;
+        }
+
+        .word-card p {
+            font-size: 18px;
+            margin: 8px 0;
+        }
+
+        .meaning {
+            color: #6d5ce8;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .word-list {
+            list-style: none;
+        }
+
+        .word-list li {
+            background: #f8f7ff;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .word-list button {
+            padding: 7px 12px;
+        }
+
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 12px;
+            }
+
+            .section {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>🌍 Language Learning App</h1>
+        <p>Learn new words, explore meanings and test your knowledge!</p>
+    </header>
+
+    <div class="tabs">
+        <button class="active" onclick="showSection('learn', this)">Learn Words</button>
+        <button onclick="showSection('quiz', this)">Take Quiz</button>
+        <button onclick="showSection('add', this)">Add Words</button>
+    </div>
+
+    <!-- LEARN SECTION -->
+    <div class="section" id="learn">
+        <h2>📚 Learn New Words</h2>
+
+        <select id="category" onchange="changeCategory()">
+            <option value="All">All Categories</option>
+            <option value="Greetings">Greetings</option>
+            <option value="Daily Life">Daily Life</option>
+            <option value="Travel">Travel</option>
+        </select>
+
+        <div class="word-card">
+            <h2 id="word">Hello</h2>
+            <p id="pronunciation">Pronunciation: heh-low</p>
+            <p class="meaning" id="meaning">Meaning: A greeting</p>
+            <p id="example">Example: Hello, how are you?</p>
+        </div>
+
+        <div class="actions">
+            <button onclick="previousWord()">Previous</button>
+            <button onclick="nextWord()">Next Word</button>
+            <button onclick="speakWord()">🔊 Listen</button>
+        </div>
+    </div>
+
+    <!-- QUIZ SECTION -->
+    <div class="section hidden" id="quiz">
+        <h2>📝 Test Your Knowledge</h2>
+
+        <p id="question" style="margin-bottom: 15px;">
+            What is the meaning of Hello?
+        </p>
+
+        <div id="options"></div>
+
+        <p class="result" id="quizResult"></p>
+
+        <div class="actions">
+            <button onclick="nextQuestion()">Next Question</button>
+        </div>
+
+        <p id="score" style="text-align:center; margin-top:15px;">
+            Score: 0
+        </p>
+    </div>
+
+    <!-- ADD WORDS SECTION -->
+    <div class="section hidden" id="add">
+        <h2>➕ Add New Vocabulary</h2>
+
+        <input type="text" id="newWord" placeholder="Enter English word">
+        <input type="text" id="newMeaning" placeholder="Enter meaning">
+        <input type="text" id="newPronunciation" placeholder="Enter pronunciation">
+        <input type="text" id="newExample" placeholder="Enter example sentence">
+
+        <select id="newCategory">
+            <option value="Greetings">Greetings</option>
+            <option value="Daily Life">Daily Life</option>
+            <option value="Travel">Travel</option>
+        </select>
+
+        <button onclick="addWord()">Save Word</button>
+
+        <h2 style="margin-top:25px;">My Vocabulary</h2>
+        <ul class="word-list" id="myWords"></ul>
+    </div>
+
+</div>
+
+<script>
+
+    const defaultWords = [
+        {
+            word: "Hello",
+            meaning: "A greeting",
+            pronunciation: "heh-low",
+            example: "Hello, how are you?",
+            category: "Greetings"
+        },
+        {
+            word: "Thank You",
+            meaning: "Expression of gratitude",
+            pronunciation: "thank yoo",
+            example: "Thank you for your help.",
+            category: "Greetings"
+        },
+        {
+            word: "Good Morning",
+            meaning: "A greeting used in the morning",
+            pronunciation: "good mor-ning",
+            example: "Good morning, everyone!",
+            category: "Greetings"
+        },
+        {
+            word: "Water",
+            meaning: "A liquid essential for life",
+            pronunciation: "waw-ter",
+            example: "Please give me some water.",
+            category: "Daily Life"
+        },
+        {
+            word: "Food",
+            meaning: "Something we eat",
+            pronunciation: "food",
+            example: "The food is delicious.",
+            category: "Daily Life"
+        },
+        {
+            word: "Book",
+            meaning: "A collection of written pages",
+            pronunciation: "book",
+            example: "I am reading a book.",
+            category: "Daily Life"
+        },
+        {
+            word: "Airport",
+            meaning: "A place where airplanes arrive and depart",
+            pronunciation: "air-port",
+            example: "We reached the airport.",
+            category: "Travel"
+        },
+        {
+            word: "Ticket",
+            meaning: "A document used for travel or entry",
+            pronunciation: "tik-it",
+            example: "I booked a train ticket.",
+            category: "Travel"
+        },
+        {
+            word: "Journey",
+            meaning: "An act of travelling from one place to another",
+            pronunciation: "jur-nee",
+            example: "Have a safe journey!",
+            category: "Travel"
+        }
+    ];
+
+    let words = JSON.parse(localStorage.getItem("myVocabulary")) || defaultWords;
+
+    let filteredWords = words;
+    let currentIndex = 0;
+    let currentQuestion = null;
+    let score = 0;
+    let answered = false;
+
+    function saveWords() {
+        localStorage.setItem("myVocabulary", JSON.stringify(words));
+    }
+
+    function showSection(sectionId, button) {
+        document.querySelectorAll(".section").forEach(section => {
+            section.classList.add("hidden");
+        });
+
+        document.getElementById(sectionId).classList.remove("hidden");
+
+        document.querySelectorAll(".tabs button").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        if (sectionId === "quiz") {
+            nextQuestion();
+        }
+
+        if (sectionId === "add") {
+            displayMyWords();
+        }
+    }
+
+    function displayWord() {
+        if (filteredWords.length === 0) {
+            document.getElementById("word").textContent = "No words found";
+            document.getElementById("pronunciation").textContent = "";
+            document.getElementById("meaning").textContent = "";
+            document.getElementById("example").textContent = "";
+            return;
+        }
+
+        const item = filteredWords[currentIndex];
+
+        document.getElementById("word").textContent = item.word;
+        document.getElementById("pronunciation").textContent =
+            "Pronunciation: " + item.pronunciation;
+        document.getElementById("meaning").textContent =
+            "Meaning: " + item.meaning;
+        document.getElementById("example").textContent =
+            "Example: " + item.example;
+    }
+
+    function changeCategory() {
+        const category = document.getElementById("category").value;
+
+        filteredWords = category === "All"
+            ? words
+            : words.filter(item => item.category === category);
+
+        currentIndex = 0;
+        displayWord();
+    }
+
+    function nextWord() {
+        if (filteredWords.length === 0) return;
+
+        currentIndex = (currentIndex + 1) % filteredWords.length;
+        displayWord();
+    }
+
+    function previousWord() {
+        if (filteredWords.length === 0) return;
+
+        currentIndex =
+            (currentIndex - 1 + filteredWords.length) % filteredWords.length;
+
+        displayWord();
+    }
+
+    function speakWord() {
+        if (filteredWords.length === 0) return;
+
+        if (!("speechSynthesis" in window)) {
+            alert("Speech is not supported in this browser.");
+            return;
+        }
+
+        const speech = new SpeechSynthesisUtterance(
+            filteredWords[currentIndex].word
+        );
+
+        speech.lang = "en-US";
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(speech);
+    }
+
+    function addWord() {
+        const word = document.getElementById("newWord").value.trim();
+        const meaning = document.getElementById("newMeaning").value.trim();
+        const pronunciation = document.getElementById("newPronunciation").value.trim();
+        const example = document.getElementById("newExample").value.trim();
+        const category = document.getElementById("newCategory").value;
+
+        if (!word || !meaning || !pronunciation || !example) {
+            alert("Please fill in all the fields!");
+            return;
+        }
+
+        words.push({
+            word,
+            meaning,
+            pronunciation,
+            example,
+            category
+        });
+
+        saveWords();
+
+        document.getElementById("newWord").value = "";
+        document.getElementById("newMeaning").value = "";
+        document.getElementById("newPronunciation").value = "";
+        document.getElementById("newExample").value = "";
+
+        changeCategory();
+        displayMyWords();
+
+        alert("New word added successfully!");
+    }
+
+    function displayMyWords() {
+        const list = document.getElementById("myWords");
+        list.innerHTML = "";
+
+        words.forEach((item, index) => {
+            const li = document.createElement("li");
+
+            const details = document.createElement("span");
+            details.textContent = item.word + " – " + item.meaning;
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.onclick = () => deleteWord(index);
+
+            li.appendChild(details);
+            li.appendChild(deleteButton);
+            list.appendChild(li);
+        });
+    }
+
+    function deleteWord(index) {
+        words.splice(index, 1);
+        saveWords();
+        changeCategory();
+        displayMyWords();
+    }
+
+    function nextQuestion() {
+        if (words.length < 2) {
+            document.getElementById("question").textContent =
+                "Add at least two words to start the quiz.";
+            document.getElementById("options").innerHTML = "";
+            return;
+        }
+
+        answered = false;
+        currentQuestion = words[Math.floor(Math.random() * words.length)];
+
+        document.getElementById("question").textContent =
+            "What is the meaning of '" + currentQuestion.word + "'?";
+
+        document.getElementById("quizResult").textContent = "";
+
+        let options = [currentQuestion.meaning];
+
+        while (options.length < 4) {
+            const randomWord = words[Math.floor(Math.random() * words.length)];
+
+            if (!options.includes(randomWord.meaning)) {
+                options.push(randomWord.meaning);
+            }
+        }
+
+        options.sort(() => Math.random() - 0.5);
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        options.forEach(option => {
+            const button = document.createElement("button");
+
+            button.textContent = option;
+            button.style.display = "block";
+            button.style.width = "100%";
+            button.style.marginBottom = "10px";
+
+            button.onclick = () => checkAnswer(option, button);
+
+            optionsDiv.appendChild(button);
+        });
+
+        document.getElementById("score").textContent = "Score: " + score;
+    }
+
+    function checkAnswer(selected, button) {
+        if (answered) return;
+
+        answered = true;
+
+        if (selected === currentQuestion.meaning) {
+            document.getElementById("quizResult").textContent =
+                "Correct! Well done 🎉";
+
+            score++;
+        } else {
+            document.getElementById("quizResult").textContent =
+                "Incorrect! Correct answer: " + currentQuestion.meaning;
+        }
+
+        document.getElementById("score").textContent = "Score: " + score;
+
+        document.querySelectorAll("#options button").forEach(btn => {
+            btn.disabled = true;
+            btn.style.opacity = "0.7";
+        });
+    }
+
+    saveWords();
+    displayWord();
+    displayMyWords();
+
+</script>
+
+</body>
+</html>
